@@ -32,31 +32,12 @@ class AccessService
      */
     public function canReadFile(File $file): bool
     {
-        $isLoggedIn = $this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
-        $userGroups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds');
-        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
-
-        if ($file->getNoReadAccess() && (int)$file->getFeUser() > 0 && (int)$file->getFeUser() === $userId) {
-            // access only for owner
-            return false;
-        }
-
-        $fileGroups = $file->getFeGroupRead() ? array_map('intval', explode(',', $file->getFeGroupRead())) : [];
-
-        // access for owner
-        $ownerVerdict = $file->getOwnerHasReadAccess()
-            && (int)$file->getFeUser() > 0
-            && $isLoggedIn
-            && (int)$file->getFeUser() === $userId;
-
-        // access for user's group
-        $groupVerdict =
-            empty($fileGroups)
-            || ($isLoggedIn && in_array(-1, $fileGroups))
-            || (!$isLoggedIn && in_array(-2, $fileGroups))
-            || !empty(array_intersect($fileGroups, $userGroups));
-
-        return $ownerVerdict || $groupVerdict;
+        return $this->checkAccess(
+            (bool)$file->getNoReadAccess(),
+            (bool)$file->getOwnerHasReadAccess(),
+            (int)$file->getFeUser(),
+            (string)$file->getFeGroupRead()
+        );
     }
 
     /**
@@ -67,31 +48,12 @@ class AccessService
      */
     public function canWriteFile(File $file): bool
     {
-        $isLoggedIn = $this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
-        $userGroups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds');
-        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
-
-        if ($file->getNoWriteAccess() && (int)$file->getFeUser() > 0 && (int)$file->getFeUser() === $userId) {
-            // access only for owner
-            return false;
-        }
-
-        $fileGroups = $file->getFeGroupWrite() ? array_map('intval', explode(',', $file->getFeGroupWrite())) : [];
-
-        // access for owner
-        $ownerVerdict = $file->getOwnerHasWriteAccess()
-            && (int)$file->getFeUser() > 0
-            && $isLoggedIn
-            && (int)$file->getFeUser() === $userId;
-
-        // access for user's group
-        $groupVerdict =
-            empty($fileGroups)
-            || ($isLoggedIn && in_array(-1, $fileGroups))
-            || (!$isLoggedIn && in_array(-2, $fileGroups))
-            || !empty(array_intersect($fileGroups, $userGroups));
-
-        return $ownerVerdict || $groupVerdict;
+        return $this->checkAccess(
+            (bool)$file->getNoWriteAccess(),
+            (bool)$file->getOwnerHasWriteAccess(),
+            (int)$file->getFeUser(),
+            (string)$file->getFeGroupWrite()
+        );
     }
 
     /**
@@ -102,31 +64,12 @@ class AccessService
      */
     public function canReadFolder(Folder $folder): bool
     {
-        $isLoggedIn = $this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
-        $userGroups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds');
-        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
-
-        if ($folder->getNoReadAccess() && (int)$folder->getFeUser() > 0 && (int)$folder->getFeUser() === $userId) {
-            // access only for owner
-            return false;
-        }
-
-        $folderGroups = $folder->getFeGroupRead() ? array_map('intval', explode(',', $folder->getFeGroupRead())) : [];
-
-        // access for owner
-        $ownerVerdict = $folder->getOwnerHasReadAccess()
-            && (int)$folder->getFeUser() > 0
-            && $isLoggedIn
-            && (int)$folder->getFeUser() === $userId;
-
-        // access for user's group
-        $groupVerdict =
-            empty($folderGroups)
-            || ($isLoggedIn && in_array(-1, $folderGroups))
-            || (!$isLoggedIn && in_array(-2, $folderGroups))
-            || !empty(array_intersect($folderGroups, $userGroups));
-
-        return $ownerVerdict || $groupVerdict;
+        return $this->checkAccess(
+            (bool)$folder->getNoReadAccess(),
+            (bool)$folder->getOwnerHasReadAccess(),
+            (int)$folder->getFeUser(),
+            (string)$folder->getFeGroupRead()
+        );
     }
 
     /**
@@ -137,31 +80,12 @@ class AccessService
      */
     public function canWriteFolder(Folder $folder): bool
     {
-        $isLoggedIn = $this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
-        $userGroups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds');
-        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
-
-        if ($folder->getNoWriteAccess() && (int)$folder->getFeUser() > 0 && (int)$folder->getFeUser() === $userId) {
-            // access only for owner
-            return false;
-        }
-
-        $folderGroups = $folder->getFeGroupWrite() ? array_map('intval', explode(',', $folder->getFeGroupWrite())) : [];
-
-        // access for owner
-        $ownerVerdict = $folder->getOwnerHasWriteAccess()
-            && (int)$folder->getFeUser() > 0
-            && $isLoggedIn
-            && (int)$folder->getFeUser() === $userId;
-
-        // access for user's group
-        $groupVerdict =
-            empty($folderGroups)
-            || ($isLoggedIn && in_array(-1, $folderGroups))
-            || (!$isLoggedIn && in_array(-2, $folderGroups))
-            || !empty(array_intersect($folderGroups, $userGroups));
-
-        return $ownerVerdict || $groupVerdict;
+        return $this->checkAccess(
+            (bool)$folder->getNoWriteAccess(),
+            (bool)$folder->getOwnerHasWriteAccess(),
+            (int)$folder->getFeUser(),
+            (string)$folder->getFeGroupWrite()
+        );
     }
 
     /**
@@ -172,33 +96,12 @@ class AccessService
      */
     public function canAddFolder(Folder $folder): bool
     {
-        $isLoggedIn = $this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
-        $userGroups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds');
-        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
-
-        if ($folder->getNoWriteAccess() && (int)$folder->getFeUser() > 0 && (int)$folder->getFeUser() === $userId) {
-            // access only for owner
-            return false;
-        }
-
-        $folderGroups = $folder->getFeGroupAddfolder()
-            ? array_map('intval', explode(',', $folder->getFeGroupAddfolder()))
-            : [];
-
-        // access for owner
-        $ownerVerdict = $folder->getOwnerHasWriteAccess()
-            && (int)$folder->getFeUser() > 0
-            && $isLoggedIn
-            && (int)$folder->getFeUser() === $userId;
-
-        // access for user's group
-        $groupVerdict =
-            empty($folderGroups)
-            || ($isLoggedIn && in_array(-1, $folderGroups))
-            || (!$isLoggedIn && in_array(-2, $folderGroups))
-            || !empty(array_intersect($folderGroups, $userGroups));
-
-        return $ownerVerdict || $groupVerdict;
+        return $this->checkAccess(
+            (bool)$folder->getNoWriteAccess(),
+            (bool)$folder->getOwnerHasWriteAccess(),
+            (int)$folder->getFeUser(),
+            (string)$folder->getFeGroupAddfolder()
+        );
     }
 
     /**
@@ -209,32 +112,47 @@ class AccessService
      */
     public function canAddFile(Folder $folder): bool
     {
-        $isLoggedIn = $this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
-        $userGroups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds');
+        return $this->checkAccess(
+            (bool)$folder->getNoWriteAccess(),
+            (bool)$folder->getOwnerHasWriteAccess(),
+            (int)$folder->getFeUser(),
+            (string)$folder->getFeGroupAddfile()
+        );
+    }
+
+    /**
+     * common access check
+     *
+     * @param bool $ownerOnly record restricted to its owner (no_read_access / no_write_access)
+     * @param bool $ownerHasAccess owner_has_read_access / owner_has_write_access
+     * @param int $ownerId fe_user_id of the record
+     * @param string $groupList comma separated list of fe_groups (empty = everyone)
+     * @return bool
+     */
+    private function checkAccess(bool $ownerOnly, bool $ownerHasAccess, int $ownerId, string $groupList): bool
+    {
+        $isLoggedIn = (bool)$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
+        $userGroups = (array)$this->context->getPropertyFromAspect('frontend.user', 'groupIds');
         $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
 
-        if ($folder->getNoWriteAccess() && (int)$folder->getFeUser() > 0 && (int)$folder->getFeUser() === $userId) {
-            // access only for owner
-            return false;
+        $isOwner = $isLoggedIn && $ownerId > 0 && $userId > 0 && $ownerId === $userId;
+
+        if ($ownerOnly) {
+            // access only for owner : everybody else is denied, whatever the group configuration
+            return $isOwner;
         }
 
-        $folderGroups = $folder->getFeGroupAddfile()
-            ? array_map('intval', explode(',', $folder->getFeGroupAddfile()))
-            : [];
-
         // access for owner
-        $ownerVerdict = $folder->getOwnerHasWriteAccess()
-            && (int)$folder->getFeUser() > 0
-            && $isLoggedIn
-            && (int)$folder->getFeUser() === $userId;
+        if ($isOwner && $ownerHasAccess) {
+            return true;
+        }
 
-        // access for user's group
-        $groupVerdict =
-            empty($folderGroups)
-            || ($isLoggedIn && in_array(-1, $folderGroups))
-            || (!$isLoggedIn && in_array(-2, $folderGroups))
-            || !empty(array_intersect($folderGroups, $userGroups));
+        // access for user's group (empty list = no group restriction)
+        $groups = $groupList !== '' ? array_map('intval', explode(',', $groupList)) : [];
 
-        return $ownerVerdict || $groupVerdict;
+        return empty($groups)
+            || ($isLoggedIn && in_array(-1, $groups, true))
+            || (!$isLoggedIn && in_array(-2, $groups, true))
+            || !empty(array_intersect($groups, $userGroups));
     }
 }

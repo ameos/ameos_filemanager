@@ -107,27 +107,26 @@ class DownloadService
 
         // We check if the user has access to the folder.
         if ($folder && $this->accessService->canReadFolder($folder)) {
-            $zipPath  = Environment::getVarPath()
-                . '/'
-                . preg_replace('/^\//i', '', $folder->getTitle())
-                . '_'
-                . date('dmY_His')
-                . '.zip';
+            // temporary file with a unique, server-generated name (never derived from user data)
+            $zipPath = GeneralUtility::tempnam('ameos_filemanager_', '.zip');
+            $downloadName = preg_replace('/[^\w\-. ]+/u', '_', (string)$folder->getTitle());
+            $downloadName = trim((string)$downloadName, '. ') ?: 'folder';
+            $downloadName .= '_' . date('dmY_His') . '.zip';
 
             $zip = new \ZipArchive();
-            $zip->open($zipPath, \ZipArchive::CREATE);
+            $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             $this->addToZip($folder, $folder, $zip);
             $zip->close();
 
             ob_clean();
             header('Content-Description: FileTransfer');
-            header('Content-Type: ' . mime_content_type($zipPath));
-            header('Content-Disposition: attachment; filename="' . basename($zipPath) . '"');
+            header('Content-Type: application/zip');
+            header('Content-Disposition: attachment; filename="' . $downloadName . '"');
             header('Expires: 0');
-            header('Cache-Control: must-relavidate');
+            header('Cache-Control: must-revalidate');
             header('Pragma: public');
-            echo readfile($zipPath);
-            unlink($zipPath);
+            readfile($zipPath);
+            GeneralUtility::unlink_tempfile($zipPath);
             exit;
         } else {
             throw new AccessDeniedException('Access denied');
@@ -168,7 +167,7 @@ class DownloadService
         }
 
         foreach ($folder->getFolders() as $subFolder) {
-            if ($this->accessService->canAddFolder($subFolder)) {
+            if ($this->accessService->canReadFolder($subFolder)) {
                 $this->addToZip($root, $subFolder, $zip);
             }
         }

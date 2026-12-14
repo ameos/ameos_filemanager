@@ -5,31 +5,30 @@ declare(strict_types=1);
 namespace Ameos\AmeosFilemanager\ViewHelpers;
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
-use TYPO3Fluid\Fluid\Core\ViewHelper\Traits\CompileWithRenderStatic;
 
 class AcceptFileTypeViewHelper extends AbstractViewHelper
 {
-    use CompileWithRenderStatic;
+    /**
+     * Arguments initialization
+     */
+    public function initializeArguments(): void
+    {
+        $this->registerArgument('allowedFileTypes', 'string', 'Comma separated list of extensions', false);
+    }
 
     /**
      * accept attribute for upload file
      *
      * @return string
      */
-    public static function renderStatic(
-        array $arguments,
-        \Closure $renderChildrenClosure,
-        RenderingContextInterface $renderingContext
-    ) {
-        if (!isset($arguments['allowedFileTypes'])) {
-            $allowedFileTypes = $renderChildrenClosure();
-        }
+    public function render(): string
+    {
+        $allowedFileTypes = $this->arguments['allowedFileTypes'] ?? $this->renderChildren();
 
         $allowedFileTypes = array_map(function ($v) {
             return '.' . $v;
-        }, GeneralUtility::trimExplode(',', $allowedFileTypes));
+        }, GeneralUtility::trimExplode(',', (string)$allowedFileTypes, true));
         return implode(',', $allowedFileTypes);
     }
 }

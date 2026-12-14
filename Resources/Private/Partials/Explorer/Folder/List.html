@@ -20,10 +20,10 @@
             <td><f:link.action action="index" arguments="{folder: folder.uid}">{folderTitle}</f:link.action> </td>
         </f:if>    
         <f:if condition="{column} == 'createdAt'">
-            <td><f:format.date format="%d/%m/%Y">@{folder.crdate}</f:format.date></td>
+            <td><f:format.date format="d/m/Y">@{folder.crdate}</f:format.date></td>
         </f:if>
         <f:if condition="{column} == 'updatedAt'">
-            <td><f:format.date format="%d/%m/%Y">@{folder.tstamp}</f:format.date></td>
+            <td><f:format.date format="d/m/Y">@{folder.tstamp}</f:format.date></td>
         </f:if>
         <f:if condition="{column} == 'categories'">
             <td><f:for each="{folder.categories}" as="category" iteration="itemIteration">

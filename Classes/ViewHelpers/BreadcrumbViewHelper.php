@@ -26,7 +26,7 @@ class BreadcrumbViewHelper extends AbstractViewHelper
     /**
      * Arguments initialization
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('folder', Folder::class, 'Current folder', true);
         $this->registerArgument('startFolder', 'int', 'Start folder', true);
@@ -37,11 +37,11 @@ class BreadcrumbViewHelper extends AbstractViewHelper
      *
      * @return string
      */
-    public function render()
+    public function render(): string
     {
         if ($this->arguments['folder'] != null) {
             $breadcrumb = [];
-            return $this->getBreadcrumb(
+            return (string)$this->getBreadcrumb(
                 $breadcrumb,
                 $this->arguments['folder'],
                 $this->arguments['folder'],
@@ -59,7 +59,7 @@ class BreadcrumbViewHelper extends AbstractViewHelper
      * $param int $startFolder
      * @param string $separator
      * @param RenderingContextInterface $renderingContext
-     * @param Closure $renderChildrenClosure
+     * @param \Closure $renderChildrenClosure
      * @return string
      */
     protected function getBreadcrumb(

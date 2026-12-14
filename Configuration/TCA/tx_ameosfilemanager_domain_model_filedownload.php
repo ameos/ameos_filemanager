@@ -14,12 +14,9 @@ return [
         'enablecolumns'  => ['disabled' => 'hidden'],
         'hideTable'      => true,
         'default_sortby' => 'ORDER BY crdate',
-        'iconfile'       => \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::extPath('ameos_filemanager') . 'ext_icon.png',
-        'searchFields'   => 'file',
+        'iconfile'       => 'EXT:ameos_filemanager/Resources/Public/Icons/Extension.svg',
     ],
-    'types'       => ['0' => ['showitem' => 'file,crdate,cruser_id,']],
-    'palettes'    => ['1' => ['showitem' => '']],
-    'feInterface' => ['fe_admin_fieldList'  => 'file,crdate,cruser_id,'],
+    'types'       => ['0' => ['showitem' => 'file,crdate,user_download']],
     'columns'     => [
         'hidden' => [
             'exclude' => 1,
@@ -44,8 +41,8 @@ return [
                 'renderType'          => 'selectSingle',
                 'size'                => 5,
                 'maxitems'            => 1,
-                'foreign_table'       => 'fe_user',
-                'foreign_table_where' => 'ORDER BY fe_user.uid',
+                'foreign_table'       => 'fe_users',
+                'foreign_table_where' => 'ORDER BY fe_users.uid',
             ],
         ],
         'file' => [

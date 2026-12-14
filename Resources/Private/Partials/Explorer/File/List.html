@@ -41,10 +41,10 @@
 			</f:if></td>
 		</f:if>    
 		<f:if condition="{column} == 'createdAt'">
-			<td><f:format.date format="%d/%m/%Y">@{file.crdate}</f:format.date></td>
+			<td><f:format.date format="d/m/Y">@{file.crdate}</f:format.date></td>
 		</f:if>
 		<f:if condition="{column} == 'updatedAt'">
-			<td><f:format.date format="%d/%m/%Y">@{file.tstamp}</f:format.date></td>
+			<td><f:format.date format="d/m/Y">@{file.tstamp}</f:format.date></td>
 		</f:if>
 		<f:if condition="{column} == 'categories'">
 			<td><f:for each="{file.categories}" as="category" iteration="itemIteration">

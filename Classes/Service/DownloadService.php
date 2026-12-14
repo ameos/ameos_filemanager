@@ -15,7 +15,8 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Http\RedirectResponse;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
@@ -27,14 +28,14 @@ class DownloadService
      * @param FiledownloadRepository $filedownloadRepository
      * @param FileRepository $fileRepository
      * @param StreamFactoryInterface $streamFactory
-     * @param ResourceFactory $resourceFactory
+     * @param StorageRepository $storageRepository
      */
     public function __construct(
         private readonly AccessService $accessService,
         private readonly FiledownloadRepository $filedownloadRepository,
         private readonly FileRepository $fileRepository,
         private readonly StreamFactoryInterface $streamFactory,
-        private readonly ResourceFactory $resourceFactory
+        private readonly StorageRepository $storageRepository
     ) {
     }
 
@@ -86,6 +87,7 @@ class DownloadService
                 echo readfile($filename);
                 exit;
             }
+            throw new FileDoesNotExistException('File not found: ' . $file->getUid(), 1765720800);
         } else {
             throw new AccessDeniedException('Access denied');
         }
@@ -143,7 +145,7 @@ class DownloadService
      */
     private function addToZip(Folder $root, Folder $folder, \ZipArchive $zip): void
     {
-        $storage = $this->resourceFactory->getStorageObject($folder->getStorage());
+        $storage = $this->storageRepository->getStorageObject($folder->getStorage());
         $configuration = $storage->getConfiguration();
 
         if (!empty($configuration['pathType']) && $configuration['pathType'] === 'relative') {

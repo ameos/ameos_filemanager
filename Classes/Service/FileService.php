@@ -126,7 +126,7 @@ class FileService
     {
         $storage = $file->getOriginalResource()->getStorage();
         $folder = $storage->getFolder($targetFolder->getIdentifier());
-        $storage->moveFile($file, $folder);
+        $storage->moveFile($file->getOriginalResource(), $folder);
     }
 
     /**
@@ -159,7 +159,7 @@ class FileService
      */
     public function isImage(File $file): bool
     {
-        return $this->getOriginalFileResource($file)->getType() === ResourceFile::FILETYPE_IMAGE;
+        return $this->getOriginalFileResource($file)->isImage();
     }
 
     /**

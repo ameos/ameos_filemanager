@@ -9,7 +9,7 @@ use Doctrine\DBAL\ParameterType;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\Index\Indexer;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -17,9 +17,12 @@ class IndexationService
 {
     /**
      * @param ConnectionPool $connectionPool
+     * @param StorageRepository $storageRepository
      */
-    public function __construct(private readonly ConnectionPool $connectionPool)
-    {
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly StorageRepository $storageRepository
+    ) {
     }
 
     /**
@@ -29,7 +32,7 @@ class IndexationService
      */
     public function runForDefaultStorage(): void
     {
-        $storage = GeneralUtility::makeInstance(ResourceFactory::class)->getDefaultStorage();
+        $storage = $this->storageRepository->getDefaultStorage();
         if ($storage) {
             $this->run($storage);
         }
@@ -178,7 +181,7 @@ class IndexationService
                 ])
                 ->executeStatement();
 
-            $uid = $queryBuilder->getConnection()->lastInsertId(Configuration::TABLENAME_FOLDER);
+            $uid = $queryBuilder->getConnection()->lastInsertId();
         } else {
             $queryBuilder->update(Configuration::TABLENAME_FOLDER)
                 ->where(

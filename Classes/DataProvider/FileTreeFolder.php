@@ -6,9 +6,8 @@ namespace Ameos\AmeosFilemanager\DataProvider;
 
 use Ameos\AmeosFilemanager\Enum\Configuration;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Database\Query\Expression\ExpressionBuilder;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
-use TYPO3\CMS\Core\Service\FlexFormService;
+use TYPO3\CMS\Core\Resource\StorageRepository;
+use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 use TYPO3\CMS\Core\Tree\TableConfiguration\DatabaseTreeDataProvider;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -31,11 +30,10 @@ class FileTreeFolder extends DatabaseTreeDataProvider
             ->executeQuery()
             ->fetchAssociative();
 
-        $storage = GeneralUtility::makeInstance(ResourceFactory::class)->getDefaultStorage()->getUid();
+        $storage = (int)GeneralUtility::makeInstance(StorageRepository::class)->getDefaultStorageUid();
         if ($content) {
-            /** @var FlexFormService $flexFormService */
-            $flexFormService = GeneralUtility::makeInstance(FlexFormService::class);
-            $flexformConfiguration = $flexFormService->convertFlexFormContentToArray($content['pi_flexform']);
+            $flexformConfiguration = GeneralUtility::makeInstance(FlexFormTools::class)
+                ->convertFlexFormContentToArray((string)$content['pi_flexform']);
             if (isset($flexformConfiguration['settings'])
                 && isset($flexformConfiguration['settings'][Configuration::SETTINGS_STORAGE])
             ) {
@@ -59,7 +57,7 @@ class FileTreeFolder extends DatabaseTreeDataProvider
             $queryBuilder->orWhere(
                 $queryBuilder->expr()->comparison(
                     'CAST(' . $queryBuilder->quoteIdentifier($fieldName) . ' AS CHAR)',
-                    ExpressionBuilder::EQ,
+                    '=',
                     $queryBuilder->quote('')
                 )
             );

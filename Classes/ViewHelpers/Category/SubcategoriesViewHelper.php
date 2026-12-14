@@ -31,7 +31,7 @@ class SubcategoriesViewHelper extends AbstractViewHelper
     /**
      * Arguments initialization
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('category', Category::class, 'Category', true);
         $this->registerArgument('as', 'string', 'as', true);

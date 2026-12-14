@@ -8,7 +8,7 @@ use TYPO3\CMS\Backend\Template\Components\Buttons\ButtonInterface;
 use TYPO3\CMS\Backend\Template\Components\Buttons\LinkButton;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
-use TYPO3\CMS\Core\Imaging\Icon;
+use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Resource\Folder;
 use TYPO3\CMS\Core\Resource\ResourceInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -58,7 +58,7 @@ class FileList extends TYPO3FileList
                     ->sL('LLL:EXT:core/Resources/Private/Language/locallang_core.xlf:cm.editMetadata')
             );
             $button->setHref($resourceView->editDataUri);
-            $button->setIcon($this->iconFactory->getIcon('actions-open', Icon::SIZE_SMALL));
+            $button->setIcon($this->iconFactory->getIcon('actions-open', IconSize::SMALL));
 
             return $button;
         }

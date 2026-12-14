@@ -14,7 +14,7 @@ class IncludedViewHelper extends AbstractConditionViewHelper
     /**
      * Initializes arguments
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         parent::initializeArguments();
         $this->registerArgument('category', Category::class, 'Category', false);
@@ -28,7 +28,7 @@ class IncludedViewHelper extends AbstractConditionViewHelper
      * @param RenderingContextInterface $renderingContext
      * @return bool
      */
-    public static function verdict(array $arguments, RenderingContextInterface $renderingContext)
+    public static function verdict(array $arguments, RenderingContextInterface $renderingContext): bool
     {
         if ($arguments['list'] === null) {
             return false;

@@ -8,18 +8,18 @@ use Ameos\AmeosFilemanager\Domain\Model\Folder;
 use TYPO3\CMS\Core\Http\UploadedFile;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Index\MetaDataRepository;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 
 class UploadService
 {
     /**
-     * @param ResourceFactory $resourceFactory
+     * @param StorageRepository $storageRepository
      * @param UserService $userService
      * @param FileService $fileService
      * @param MetaDataRepository $metaDataRepository
      */
     public function __construct(
-        private readonly ResourceFactory $resourceFactory,
+        private readonly StorageRepository $storageRepository,
         private readonly UserService $userService,
         private readonly FileService $fileService,
         private readonly MetaDataRepository $metaDataRepository
@@ -37,7 +37,7 @@ class UploadService
      */
     public function upload(Folder $folder, array $uploadedFiles, array $settings, bool $isNew = true): array
     {
-        $storage = $this->resourceFactory->getStorageObject($folder->getStorage());
+        $storage = $this->storageRepository->getStorageObject($folder->getStorage());
         $resourceFolder = $storage->getFolder($folder->getIdentifier());
         foreach ($uploadedFiles as $uploadedFile) {
             /** @var File */

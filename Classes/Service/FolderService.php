@@ -13,7 +13,7 @@ use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Resource\Driver\LocalDriver;
 use TYPO3\CMS\Core\Resource\Exception\ExistingTargetFolderException;
 use TYPO3\CMS\Core\Resource\Folder as ResourceFolder;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\RequestInterface;
@@ -31,7 +31,7 @@ class FolderService
      * @param CategoryService $categoryService
      * @param IndexationService $indexationService
      * @param UserService $userService
-     * @param ResourceFactory $resourceFactory
+     * @param StorageRepository $storageRepository
      */
     public function __construct(
         private readonly FolderRepository $folderRepository,
@@ -40,7 +40,7 @@ class FolderService
         private readonly CategoryService $categoryService,
         private readonly IndexationService $indexationService,
         private readonly UserService $userService,
-        private readonly ResourceFactory $resourceFactory
+        private readonly StorageRepository $storageRepository
     ) {
     }
 
@@ -133,7 +133,7 @@ class FolderService
      */
     public function remove(Folder $folder): bool
     {
-        $storage = $this->resourceFactory->getStorageObject($folder->getStorage());
+        $storage = $this->storageRepository->getStorageObject($folder->getStorage());
 
         if ($folder && $this->accessService->canWriteFolder($folder)) {
             $storage->deleteFolder($this->loadResouceFolder($folder), true);
@@ -167,7 +167,7 @@ class FolderService
     public function create(Folder $parent, RequestInterface $request, array $settings): Folder
     {
         $folder = new Folder();
-        $storage = $this->resourceFactory->getStorageObject($settings['storage']);
+        $storage = $this->storageRepository->getStorageObject($settings['storage']);
         $driver = GeneralUtility::makeInstance(LocalDriver::class);
 
         $title = $this->createPhysicalFolder(
@@ -201,7 +201,7 @@ class FolderService
      */
     public function update(Folder $folder, RequestInterface $request, array $settings): Folder
     {
-        $storage = $this->resourceFactory->getStorageObject($settings['storage']);
+        $storage = $this->storageRepository->getStorageObject($settings['storage']);
         $driver = GeneralUtility::makeInstance(LocalDriver::class);
 
         $title = $this->renamePhysicalFolder(
@@ -407,7 +407,7 @@ class FolderService
      */
     private function loadResouceFolder(Folder $folder): ResourceFolder
     {
-        $storage = $this->resourceFactory->getStorageObject($folder->getStorage());
+        $storage = $this->storageRepository->getStorageObject($folder->getStorage());
         return $storage->getFolder($folder->getIdentifier());
     }
 

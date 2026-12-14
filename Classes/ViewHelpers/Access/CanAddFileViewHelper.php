@@ -15,7 +15,7 @@ class CanAddFileViewHelper extends AbstractConditionViewHelper
     /**
      * Initializes arguments
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         parent::initializeArguments();
         $this->registerArgument('folder', Folder::class, 'Folder value.', false);
@@ -27,7 +27,7 @@ class CanAddFileViewHelper extends AbstractConditionViewHelper
      * @param RenderingContextInterface $renderingContext
      * @return bool
      */
-    public static function verdict(array $arguments, RenderingContextInterface $renderingContext)
+    public static function verdict(array $arguments, RenderingContextInterface $renderingContext): bool
     {
         $accessService = GeneralUtility::makeInstance(AccessService::class);
         return $accessService->canAddFile($arguments['folder']);

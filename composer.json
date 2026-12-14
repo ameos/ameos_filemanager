@@ -4,10 +4,13 @@
     "type": "typo3-cms-extension",
     "homepage": "https://github.com/ameos/ameos_filemanager",
     "require": {
-        "typo3/cms-core": "^13",
-        "typo3/cms-fluid": "^13",
-        "typo3/cms-extbase": "^13",
-        "php": ">=8.0.0"
+        "typo3/cms-core": "^14.3",
+        "typo3/cms-backend": "^14.3",
+        "typo3/cms-extbase": "^14.3",
+        "typo3/cms-filelist": "^14.3",
+        "typo3/cms-fluid": "^14.3",
+        "typo3/cms-frontend": "^14.3",
+        "php": "^8.2"
     },
     "keywords": [
         "TYPO3",
@@ -30,7 +33,11 @@
     },
     "extra": {
         "typo3/cms": {
-            "extension-key": "ameos_filemanager"
+            "extension-key": "ameos_filemanager",
+            "version": "4.0.0",
+            "Package": {
+                "providesPackages": {}
+            }
         }
     }
 }

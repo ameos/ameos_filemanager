@@ -208,10 +208,12 @@ class FolderRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
     public function getModifiedEnabledFields($writeMode = false)
     {
         $pageRepository = GeneralUtility::makeInstance(\TYPO3\CMS\Core\Domain\Repository\PageRepository::class);
-        $enableFieldsWithFeGroup = $pageRepository
-            ->enableFields(Configuration::TABLENAME_FOLDER, 0, ['disabled' => 1]);
-        $enableFieldsWithoutFeGroup = $pageRepository
-            ->enableFields(Configuration::TABLENAME_FOLDER, 0, ['fe_group' => 1]);
+        $enableFieldsWithFeGroup = $this->buildEnableFieldsClause(
+            $pageRepository->getDefaultConstraints(Configuration::TABLENAME_FOLDER, ['disabled' => true])
+        );
+        $enableFieldsWithoutFeGroup = $this->buildEnableFieldsClause(
+            $pageRepository->getDefaultConstraints(Configuration::TABLENAME_FOLDER, ['fe_group' => true])
+        );
 
         $ownerOnlyField = $writeMode ? 'no_write_access' : 'no_read_access';
         $ownerAccessField = $writeMode ? 'owner_has_write_access' : 'owner_has_read_access';
@@ -255,6 +257,19 @@ class FolderRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
             $where = ' AND (' . $ownerOnlyField . ' = 0 ' . $enableFieldsWithFeGroup . ')';
         }
         return $where;
+    }
+
+    /**
+     * Build an " AND ..." sql clause from PageRepository default constraints
+     * (same format as the former PageRepository::enableFields())
+     *
+     * @param array $constraints
+     * @return string
+     */
+    private function buildEnableFieldsClause(array $constraints): string
+    {
+        $constraints = array_filter(array_map('strval', $constraints), static fn (string $c): bool => trim($c) !== '');
+        return $constraints === [] ? '' : ' AND ' . implode(' AND ', $constraints);
     }
 
     public function findRawByStorageAndIdentifier($storage, $identifier)

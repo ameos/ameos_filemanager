@@ -22,7 +22,7 @@ class SizeOfFilesViewHelper extends AbstractViewHelper
     /**
      * Arguments initialization
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('folder', Folder::class, 'Folder', true);
     }

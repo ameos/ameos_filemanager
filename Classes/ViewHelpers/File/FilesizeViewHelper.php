@@ -6,45 +6,36 @@ namespace Ameos\AmeosFilemanager\ViewHelpers\File;
 
 use Ameos\AmeosFilemanager\Enum\Configuration;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
-use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
-use TYPO3Fluid\Fluid\Core\ViewHelper\Traits\CompileWithRenderStatic;
 
 class FilesizeViewHelper extends AbstractViewHelper
 {
-    use CompileWithRenderStatic;
-
     /**
      * Arguments initialization
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('size', 'mixed', 'File Size', true);
     }
 
     /**
-     * Renders icon of extension $type
+     * Renders human readable file size
      *
-     * @param array $arguments
-     * @param \Closure $renderChildrenClosure
-     * @param RenderingContextInterface $renderingContext
      * @return string
      */
-    public static function renderStatic(
-        array $arguments,
-        \Closure $renderChildrenClosure,
-        RenderingContextInterface $renderingContext
-    ) {
-        $stringLength = strlen((string)$arguments['size']);
+    public function render(): string
+    {
+        $size = (string)$this->arguments['size'];
+        $stringLength = strlen($size);
         $temp = $stringLength % 3;
         $packOfThree = (int)floor($stringLength / 3);
         if ($temp != 0) {
-            $newString = substr((string)$arguments['size'], 0, $temp) . '.' . substr((string)$arguments['size'], $temp);
+            $newString = substr($size, 0, $temp) . '.' . substr($size, $temp);
         } else {
-            $newString = substr((string)$arguments['size'], 0, 3) . '.' . substr((string)$arguments['size'], 3);
+            $newString = substr($size, 0, 3) . '.' . substr($size, 3);
             $packOfThree--;
         }
-        return round((float)$newString, 2) . ' ' . static::getUnit($packOfThree);
+        return round((float)$newString, 2) . ' ' . $this->getUnit($packOfThree);
     }
 
     /**
@@ -52,7 +43,7 @@ class FilesizeViewHelper extends AbstractViewHelper
      * @param int $packOfThree
      * @return string
      */
-    protected static function getUnit($packOfThree)
+    protected function getUnit(int $packOfThree): string
     {
         $unit = '';
         switch ($packOfThree) {

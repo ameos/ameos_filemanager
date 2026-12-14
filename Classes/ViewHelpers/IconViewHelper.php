@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Ameos\AmeosFilemanager\ViewHelpers;
 
 use Ameos\AmeosFilemanager\Utility\FilemanagerUtility;
-use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
-use TYPO3Fluid\Fluid\Core\ViewHelper\Traits\CompileWithRenderStatic;
 
 class IconViewHelper extends AbstractViewHelper
 {
-    use CompileWithRenderStatic;
-
     /**
      * @var bool
      */
@@ -26,7 +22,7 @@ class IconViewHelper extends AbstractViewHelper
     /**
      * Arguments initialization
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('type', 'string', 'File type', true);
     }
@@ -34,15 +30,10 @@ class IconViewHelper extends AbstractViewHelper
     /**
      * Renders icon of extension $type
      *
-     * @param string $type
-     * @param string $iconFolder
      * @return string
      */
-    public static function renderStatic(
-        array $arguments,
-        \Closure $renderChildrenClosure,
-        RenderingContextInterface $renderingContext
-    ) {
-        return FilemanagerUtility::getImageIconeTagForType($arguments['type']);
+    public function render(): string
+    {
+        return FilemanagerUtility::getImageIconeTagForType((string)$this->arguments['type']);
     }
 }

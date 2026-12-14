@@ -17,7 +17,7 @@ class CanWriteViewHelper extends AbstractConditionViewHelper
     /**
      * Initializes arguments
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         parent::initializeArguments();
         $this->registerArgument('folder', Folder::class, 'Folder', false);
@@ -30,7 +30,7 @@ class CanWriteViewHelper extends AbstractConditionViewHelper
      * @param RenderingContextInterface $renderingContext
      * @return bool
      */
-    public static function verdict(array $arguments, RenderingContextInterface $renderingContext)
+    public static function verdict(array $arguments, RenderingContextInterface $renderingContext): bool
     {
         $accessService = GeneralUtility::makeInstance(AccessService::class);
 

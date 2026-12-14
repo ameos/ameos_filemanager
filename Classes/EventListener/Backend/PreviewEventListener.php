@@ -6,22 +6,29 @@ namespace Ameos\AmeosFilemanager\EventListener\Backend;
 
 use Ameos\AmeosFilemanager\Domain\Repository\FolderRepository;
 use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
+use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\StorageRepository;
-use TYPO3\CMS\Core\Service\FlexFormService;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Fluid\View\StandaloneView;
+use TYPO3\CMS\Core\View\ViewFactoryData;
+use TYPO3\CMS\Core\View\ViewFactoryInterface;
 
 class PreviewEventListener
 {
+    public const PLUGIN_CTYPE = 'ameosfilemanager_fefilemanagerexplorer';
+
     /**
-     * @param FlexFormService $flexFormService
+     * @param FlexFormTools $flexFormTools
      * @param StorageRepository $storageRepository
      * @param FolderRepository $folderRepository
+     * @param ConnectionPool $connectionPool
+     * @param ViewFactoryInterface $viewFactory
      */
     public function __construct(
-        private readonly FlexFormService $flexFormService,
+        private readonly FlexFormTools $flexFormTools,
         private readonly StorageRepository $storageRepository,
-        private readonly FolderRepository $folderRepository
+        private readonly FolderRepository $folderRepository,
+        private readonly ConnectionPool $connectionPool,
+        private readonly ViewFactoryInterface $viewFactory
     ) {
     }
 
@@ -33,41 +40,26 @@ class PreviewEventListener
      */
     public function __invoke(PageContentPreviewRenderingEvent $event): void
     {
-        if ($event->getTable() !== 'tt_content') {
+        if ($event->getTable() !== 'tt_content' || $event->getRecordType() !== self::PLUGIN_CTYPE) {
             return;
         }
 
-        if (
-            $event->getRecord()['CType'] === 'list'
-            && $event->getRecord()['list_type'] === 'ameosfilemanager_fefilemanagerexplorer'
-        ) {
-            $flexform = $this->flexFormService->convertFlexFormContentToArray($event->getRecord()['pi_flexform']);
+        // raw flexform xml of the content element
+        $flexformXml = (string)$this->connectionPool
+            ->getConnectionForTable('tt_content')
+            ->select(['pi_flexform'], 'tt_content', ['uid' => $event->getRecord()->getUid()])
+            ->fetchOne();
+        $flexform = $flexformXml !== '' ? $this->flexFormTools->convertFlexFormContentToArray($flexformXml) : [];
 
-            try {
-                $storage = $this->storageRepository
-                    ->findByUid((int)$flexform['settings']['storage'])
-                    ->getName();
-            } catch (\Exception $e) {
-                $storage = '';
-            }
+        $storage = $this->storageRepository->findByUid((int)($flexform['settings']['storage'] ?? 0));
+        $folder = $this->folderRepository->findByUid((int)($flexform['settings']['startFolder'] ?? 0));
 
-            try {
-                $folder = $this->folderRepository
-                    ->findByUid((int)$flexform['settings']['startFolder'])
-                    ->getTitle();
-            } catch (\Exception $e) {
-                $folder = '';
-            }
+        $view = $this->viewFactory->create(new ViewFactoryData(
+            templatePathAndFilename: 'EXT:ameos_filemanager/Resources/Private/Templates/Backend/Preview.html'
+        ));
+        $view->assign('folder', $folder ? $folder->getTitle() : '');
+        $view->assign('storage', $storage ? $storage->getName() : '');
 
-
-            $view = GeneralUtility::makeInstance(StandaloneView::class);
-            $view->setTemplatePathAndFilename(
-                'EXT:ameos_filemanager/Resources/Private/Templates/Backend/Preview.html'
-            );
-            $view->assign('folder', $folder);
-            $view->assign('storage', $storage);
-
-            $event->setPreviewContent($view->render());
-        }
+        $event->setPreviewContent($view->render());
     }
 }

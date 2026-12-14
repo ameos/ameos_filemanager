@@ -10,7 +10,7 @@ use Ameos\AmeosFilemanager\Service\FolderService;
 use Doctrine\DBAL\ParameterType;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use TYPO3\CMS\Backend\Attribute\Controller;
+use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -19,7 +19,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
-#[Controller]
+#[AsController]
 class ExportController extends ActionController
 {
     protected const ARG_FOLDER = 'folder';
@@ -162,15 +162,15 @@ class ExportController extends ActionController
                 );
             }
             $downloaded = $queryBuilder
-                ->count('uid', 'nb_downloads')
+                ->count('uid')
                 ->from(Configuration::TABLENAME_DOWNLOAD)
                 ->where(...$constraints)
                 ->executeQuery()
                 ->fetchOne();
 
             echo '"' . ($row['title'] ? $row['title'] : $row['name']) . '";';
-            echo '"' . strftime('%d/%m/%Y', $row['crdate']) . '";';
-            echo '"' . strftime('%d/%m/%Y', $row['tstamp']) . '";';
+            echo '"' . date('d/m/Y', (int)$row['crdate']) . '";';
+            echo '"' . date('d/m/Y', (int)$row['tstamp']) . '";';
             echo '"' . $row['description'] . '";';
             echo '"' . $row['username'] . '";';
             echo '"' . $row['size'] . '";';

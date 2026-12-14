@@ -19,7 +19,7 @@ class Filedownload extends AbstractEntity
     protected $crdate;
 
     /**
-     * @var \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
+     * @var int
      */
     protected $userDownload;
 
@@ -62,7 +62,7 @@ class Filedownload extends AbstractEntity
     /**
      * Setter for downloader
      *
-     * @param \TYPO3\CMS\Extbase\Domain\Model\FrontendUser $userDownload
+     * @param int $userDownload uid of the frontend user
      */
     public function setUserDownload($userDownload)
     {

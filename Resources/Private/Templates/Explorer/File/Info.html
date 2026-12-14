@@ -47,11 +47,11 @@
             </tr>
             <tr>
                 <td>{f:translate(key: "createdAt")}</td>
-                <td><f:format.date format="%d/%m/%Y">@{file.crdate}</f:format.date></td>
+                <td><f:format.date format="d/m/Y">@{file.crdate}</f:format.date></td>
             </tr>
             <tr>
                 <td>{f:translate(key: "updatedAt")}</td>
-                <td><f:format.date format="%d/%m/%Y">@{file.tstamp}</f:format.date></td>
+                <td><f:format.date format="d/m/Y">@{file.tstamp}</f:format.date></td>
             </tr>
             <tr>
                 <td>{f:translate(key: "size")}</td>
@@ -86,11 +86,11 @@
             </tr>
             <tr>
                 <td>{f:translate(key: "LLL:EXT:filemetadata/Resources/Private/Language/locallang_tca.xlf:sys_file_metadata.content_creation_date")}</td>
-                <td><f:format.date format="%d/%m/%Y">@{file.meta.content_creation_date}</f:format.date></td>
+                <td><f:format.date format="d/m/Y">@{file.meta.content_creation_date}</f:format.date></td>
             </tr>
             <tr>
                 <td>{f:translate(key: "LLL:EXT:filemetadata/Resources/Private/Language/locallang_tca.xlf:sys_file_metadata.content_modification_date")}</td>
-                <td><f:format.date format="%d/%m/%Y">@{file.meta.content_modification_date}</f:format.date></td>
+                <td><f:format.date format="d/m/Y">@{file.meta.content_modification_date}</f:format.date></td>
             </tr>
             </f:if>           
         </table>

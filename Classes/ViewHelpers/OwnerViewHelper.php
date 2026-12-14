@@ -5,15 +5,10 @@ declare(strict_types=1);
 namespace Ameos\AmeosFilemanager\ViewHelpers;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
-use TYPO3Fluid\Fluid\Core\ViewHelper\Traits\CompileWithRenderStatic;
 
 class OwnerViewHelper extends AbstractViewHelper
 {
-    use CompileWithRenderStatic;
-
     /**
      * @var bool
      */
@@ -25,36 +20,37 @@ class OwnerViewHelper extends AbstractViewHelper
     protected $escapeOutput = false;
 
     /**
+     * @param ConnectionPool $connectionPool
+     */
+    public function __construct(private readonly ConnectionPool $connectionPool)
+    {
+    }
+
+    /**
      * Arguments initialization
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('object', 'object', 'File or Folder', true);
     }
 
     /**
-     * Renders icon of extension $type
+     * Renders children with the owner (fe_users record) of the file or folder
      *
-     * @param string $type
-     * @param string $iconFolder
      * @return string
      */
-    public static function renderStatic(
-        array $arguments,
-        \Closure $renderChildrenClosure,
-        RenderingContextInterface $renderingContext
-    ) {
-        $ownerId = $arguments['object']->getFeuser();
+    public function render(): string
+    {
+        $ownerId = $this->arguments['object']->getFeuser();
         if ($ownerId) {
-            $connectionPool = GeneralUtility::makeInstance(ConnectionPool::class);
-            $owner = $connectionPool
+            $owner = $this->connectionPool
                 ->getConnectionForTable('fe_users')
                 ->select(['*'], 'fe_users', ['uid' => (int)$ownerId])
                 ->fetchAssociative();
             if ($owner) {
-                $templateVariableContainer = $renderingContext->getVariableProvider();
+                $templateVariableContainer = $this->renderingContext->getVariableProvider();
                 $templateVariableContainer->add('owner', $owner);
-                $output = $renderChildrenClosure();
+                $output = (string)$this->renderChildren();
                 $templateVariableContainer->remove('owner');
                 return $output;
             }

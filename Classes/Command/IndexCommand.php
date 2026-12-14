@@ -10,8 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 
 class IndexCommand extends Command
 {
@@ -19,9 +18,12 @@ class IndexCommand extends Command
 
     /**
      * @param IndexationService $indexationService
+     * @param StorageRepository $storageRepository
      */
-    public function __construct(private readonly IndexationService $indexationService)
-    {
+    public function __construct(
+        private readonly IndexationService $indexationService,
+        private readonly StorageRepository $storageRepository
+    ) {
         parent::__construct();
     }
 
@@ -61,10 +63,9 @@ class IndexCommand extends Command
             (bool)$input->hasOption(self::STORAGE_OPTION_KEY)
             && (int)$input->getOption(self::STORAGE_OPTION_KEY) > 0
         ) {
-            $storage = GeneralUtility::makeInstance(ResourceFactory::class)
-                ->getStorageObject((int)$input->getOption(self::STORAGE_OPTION_KEY));
+            $storage = $this->storageRepository->getStorageObject((int)$input->getOption(self::STORAGE_OPTION_KEY));
         } else {
-            $storage = GeneralUtility::makeInstance(ResourceFactory::class)->getDefaultStorage();
+            $storage = $this->storageRepository->getDefaultStorage();
         }
 
         if ($storage) {

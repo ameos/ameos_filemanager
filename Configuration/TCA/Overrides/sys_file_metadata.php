@@ -5,7 +5,7 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 defined('TYPO3') or die('Access denied');
 
 $ll = 'LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:tx_ameosfilemanager_domain_model_file';
-$corell = 'LLL:EXT:core/Resources/Private/Language/locallang_general.xlf';
+$llGeneral = 'LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:general';
 
 $additionalColumnsMetadata = [
     'fe_group_read' => [
@@ -21,11 +21,11 @@ $additionalColumnsMetadata = [
             'foreign_table_where' => 'ORDER BY fe_groups.title',
             'items'               => [
                 [
-                    'label' => $corell . ':LGL.any_login',
+                    'label' => $llGeneral . '.any_login',
                     'value' => -2
                 ],
                 [
-                    'label' => $corell . ':LGL.usergroups',
+                    'label' => $llGeneral . '.usergroups',
                     'value' => '--div--'
                 ],
             ],
@@ -54,11 +54,11 @@ $additionalColumnsMetadata = [
             'foreign_table_where' => 'ORDER BY fe_groups.title',
             'items'               => [
                 [
-                    'label' => $corell . ':LGL.any_login',
+                    'label' => $llGeneral . '.any_login',
                     'value' => -2
                 ],
                 [
-                    'label' => $corell . ':LGL.usergroups',
+                    'label' => $llGeneral . '.usergroups',
                     'value' => '--div--'
                 ],
             ],

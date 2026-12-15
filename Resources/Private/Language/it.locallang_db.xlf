@@ -42,6 +42,11 @@
 
             <trans-unit id="tx_ameosfilemanager_domain_model_filetype" xml:space="preserve" approved="yes"><source>Type</source><target state="translated">Tipo</target></trans-unit>
             <trans-unit id="tx_ameosfilemanager_domain_model_filetype.title" xml:space="preserve" approved="yes"><source>Title</source><target state="translated">Titolo</target></trans-unit>
+            <trans-unit id="general.any_login" xml:space="preserve" approved="yes"><source>Show at any login</source><target state="translated">Mostra a qualsiasi login</target></trans-unit>
+            <trans-unit id="general.usergroups" xml:space="preserve" approved="yes"><source>__Usergroups:__</source><target state="translated">__Gruppi utenti:__</target></trans-unit>
+            <trans-unit id="general.fe_user" xml:space="preserve" approved="yes"><source>Website user</source><target state="translated">Utente del sito</target></trans-unit>
+            <trans-unit id="tx_ameosfilemanager_domain_model_folder.cats" xml:space="preserve" approved="yes"><source>Categories</source><target state="translated">Categorie</target></trans-unit>
+            <trans-unit id="tx_ameosfilemanager_domain_model_folder.tab.categories" xml:space="preserve" approved="yes"><source>Categories</source><target state="translated">Categorie</target></trans-unit>
         </body>
     </file>
 </xliff>

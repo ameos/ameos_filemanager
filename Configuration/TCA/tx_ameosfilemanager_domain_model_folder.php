@@ -4,6 +4,7 @@ defined('TYPO3') or die('Access denied');
 
 $ll = 'LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:tx_ameosfilemanager_domain_model_folder';
 $corell = 'LLL:EXT:core/Resources/Private/Language/locallang_general.xlf';
+$llGeneral = 'LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:general';
 
 return [
     'ctrl' => [
@@ -28,7 +29,8 @@ return [
     'types' => ['0' => [
         'showitem' => 'description,keywords,
             --div--;' . $ll . '.accessright,--palette--;;owner,fe_group_read,
-                fe_group_write,fe_group_addfolder,fe_group_addfile,cats',
+                fe_group_write,fe_group_addfolder,fe_group_addfile,
+            --div--;' . $ll . '.tab.categories,cats',
     ]],
     'columns' => [
         'hidden' => [
@@ -156,11 +158,11 @@ return [
                 'maxitems'   => 20,
                 'items'      => [
                     [
-                        'label' => $corell . ':LGL.any_login',
+                        'label' => $llGeneral . '.any_login',
                         'value' => -2
                     ],
                     [
-                        'label' => $corell . ':LGL.usergroups',
+                        'label' => $llGeneral . '.usergroups',
                         'value' => '--div--'
                     ],
                 ],
@@ -179,11 +181,11 @@ return [
                 'maxitems' => 20,
                 'items'      => [
                     [
-                        'label' => $corell . ':LGL.any_login',
+                        'label' => $llGeneral . '.any_login',
                         'value' => -2
                     ],
                     [
-                        'label' => $corell . ':LGL.usergroups',
+                        'label' => $llGeneral . '.usergroups',
                         'value' => '--div--'
                     ],
                 ],
@@ -202,11 +204,11 @@ return [
                 'maxitems'   => 20,
                 'items'      => [
                     [
-                        'label' => $corell . ':LGL.any_login',
+                        'label' => $llGeneral . '.any_login',
                         'value' => -2
                     ],
                     [
-                        'label' => $corell . ':LGL.usergroups',
+                        'label' => $llGeneral . '.usergroups',
                         'value' => '--div--'
                     ],
                 ],
@@ -225,11 +227,11 @@ return [
                 'maxitems'   => 20,
                 'items'      => [
                     [
-                        'label' => $corell . ':LGL.any_login',
+                        'label' => $llGeneral . '.any_login',
                         'value' => -2
                     ],
                     [
-                        'label' => $corell . ':LGL.usergroups',
+                        'label' => $llGeneral . '.usergroups',
                         'value' => '--div--'
                     ],
                 ],

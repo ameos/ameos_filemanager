@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Ameos\AmeosFilemanager\Controller\Explorer;
 
+use Ameos\AmeosFilemanager\Enum\Configuration;
+use Ameos\AmeosFilemanager\Exception\AccessDeniedException;
 use Ameos\AmeosFilemanager\Service\AssetService;
 use Ameos\AmeosFilemanager\Service\ExplorerService;
 use Ameos\AmeosFilemanager\Service\FileService;
 use Ameos\AmeosFilemanager\Service\FolderService;
 use Ameos\AmeosFilemanager\Service\TreeService;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use Ameos\AmeosFilemanager\Service\UserService;
 
 
@@ -62,8 +67,12 @@ class ExplorerController extends ActionController
             explode(',', $this->settings['availableMode']),
             $contentId
         );
-        $rootFolder = $this->folderService->getRootFolder($this->settings);
-        $currentFolder = $this->folderService->getCurrentFolder($folderIdentifier, $this->settings);
+        try {
+            $rootFolder = $this->folderService->getRootFolder($this->settings);
+            $currentFolder = $this->folderService->getCurrentFolder($folderIdentifier, $this->settings);
+        } catch (AccessDeniedException $e) {
+            return $this->accessDenied($e->getMessage());
+        }
         $tree = $this->treeService->getFoldersTree([$rootFolder]);
         $sort = $this->request->hasArgument(self::ARG_SORT) ? $this->request->getArgument(self::ARG_SORT) : 'sys_file.name';
         $direction = $this->request->hasArgument(self::ARG_DIR) ? $this->request->getArgument(self::ARG_DIR) : 'ASC';
@@ -146,6 +155,11 @@ class ExplorerController extends ActionController
             $contentId
         );
         $rootFolder = $this->folderService->getRootFolder($this->settings);
+        if (!$rootFolder) {
+            return $this->accessDenied(
+                LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY)
+            );
+        }
 
         $tree = $this->treeService->getFoldersTree([$rootFolder]);
         $sort = $this->request->hasArgument(self::ARG_SORT) ? $this->request->getArgument(self::ARG_SORT) : 'sys_file.name';
@@ -176,5 +190,17 @@ class ExplorerController extends ActionController
         }
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * Display an access denied message instead of the explorer
+     *
+     * @param string $message
+     * @return ResponseInterface
+     */
+    protected function accessDenied(string $message): ResponseInterface
+    {
+        $this->addFlashMessage($message, '', ContextualFeedbackSeverity::ERROR, false);
+        return (new ForwardResponse('errors'))->withControllerName(self::CONTROLLER_KEY);
     }
 }

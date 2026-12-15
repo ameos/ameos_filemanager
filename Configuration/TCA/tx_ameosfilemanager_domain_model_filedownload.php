@@ -28,14 +28,14 @@ return [
         ],
         'crdate' => [
             'exclude' => 0,
-            'label'   => 'LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.crdate',
+            'label'   => 'LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.creationDate',
             'config'  => [
                 'type' => 'input',
             ],
         ],
         'user_download' => [
             'exclude' => 0,
-            'label'   => 'LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.fe_user',
+            'label'   => 'LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:general.fe_user',
             'config'  => [
                 'type'                => 'select',
                 'renderType'          => 'selectSingle',

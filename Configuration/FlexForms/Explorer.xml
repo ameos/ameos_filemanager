@@ -350,11 +350,11 @@
                             <maxitems>999</maxitems>
                             <items>
                                 <numIndex index="1" type="array">
-                                    <numIndex index="0">LLL:EXT:lang/locallang_general.xlf:LGL.any_login</numIndex>
+                                    <numIndex index="0">LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:general.any_login</numIndex>
                                     <numIndex index="1">-2</numIndex>
                                 </numIndex>
                                 <numIndex index="2" type="array">
-                                    <numIndex index="0">LLL:EXT:lang/locallang_general.xlf:LGL.usergroups</numIndex>
+                                    <numIndex index="0">LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:general.usergroups</numIndex>
                                     <numIndex index="1">--div--</numIndex>
                                 </numIndex>
                             </items>

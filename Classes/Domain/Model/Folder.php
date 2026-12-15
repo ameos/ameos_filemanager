@@ -211,7 +211,7 @@ class Folder extends ModelFolder
     }
 
     /**
-     * @param ObjectStorage<Category>
+     * @param ObjectStorage<Category> $categories
      * @return self
      */
     public function setCategories($categories)

@@ -82,7 +82,7 @@ class UserService
         $usergroups = [];
         if ($this->isUserLoggedIn()) {
             $usergroups[-2] = LocalizationUtility::translate(
-                'LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.any_login',
+                'LLL:EXT:ameos_filemanager/Resources/Private/Language/locallang_db.xlf:general.any_login',
                 null
             );
             $currentUserGroups = $this->getUserGroups();

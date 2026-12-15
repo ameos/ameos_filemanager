@@ -67,7 +67,7 @@ class FolderService
         $currentFolder = $folderIdentifier ? $this->folderRepository->findByUid($folderIdentifier) : $rootFolder;
 
         // check if current folder is a child of root folder
-        if (!$currentFolder || !$currentFolder->isChildOf($rootFolder->getUid())) {
+        if (!$rootFolder || !$currentFolder || !$currentFolder->isChildOf($rootFolder->getUid())) {
             throw new AccessDeniedException(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY)
             );

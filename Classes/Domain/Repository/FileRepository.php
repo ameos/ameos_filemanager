@@ -69,7 +69,7 @@ class FileRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
 
     /**
      * return files identifiers for folder recursively
-     * @param string folders
+     * @param string $folders
      * @param int $recursiveLimit
      * @param int $currentRecursive
      */

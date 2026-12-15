@@ -172,7 +172,21 @@ class FileRepository extends \TYPO3\CMS\Extbase\Persistence\Repository
         }
 
         $keywordContraints = [];
-        $arrayKeywords = GeneralUtility::trimExplode(' ', $query, true);
+        // quoted phrases ("..." or '...') are a single keyword, other words are split on whitespace
+        preg_match_all(
+            '/"([^"]+)"|\'([^\']+)\'|(\S+)/',
+            trim($query),
+            $matches,
+            PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL
+        );
+        $arrayKeywords = [];
+        foreach ($matches as $match) {
+            // group 1 = double-quoted phrase, 2 = single-quoted phrase, 3 = bare word
+            $keyword = trim($match[1] ?? $match[2] ?? $match[3] ?? '');
+            if ($keyword !== '') {
+                $arrayKeywords[] = $keyword;
+            }
+        }
         foreach ($arrayKeywords as $keyword) {
             $keyword = $queryBuilder->quote('%' . $queryBuilder->escapeLikeWildcards($keyword) . '%');
 

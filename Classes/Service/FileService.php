@@ -104,7 +104,7 @@ class FileService
         $properties = $this->populatePropertiesFromRequest($request, $settings);
         $this->metaDataRepository->update($file->getUid(), $properties);
 
-        $categories = $request->getArgument('categories');
+        $categories = $request->hasArgument('categories') ? $request->getArgument('categories') : [];
         if (!is_array($categories)) {
             $categories = array_filter(explode(',', $categories));
         }

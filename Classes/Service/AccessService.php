@@ -6,6 +6,7 @@ namespace Ameos\AmeosFilemanager\Service;
 
 use Ameos\AmeosFilemanager\Domain\Model\File;
 use Ameos\AmeosFilemanager\Domain\Model\Folder;
+use Ameos\AmeosFilemanager\Domain\Repository\FolderRepository;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -32,6 +33,10 @@ class AccessService
      */
     public function canReadFile(File $file): bool
     {
+        if (!$this->canReadParentFolder($file)) {
+            return false;
+        }
+
         return $this->checkAccess(
             (bool)$file->getNoReadAccess(),
             (bool)$file->getOwnerHasReadAccess(),
@@ -48,12 +53,25 @@ class AccessService
      */
     public function canWriteFile(File $file): bool
     {
-        return $this->checkAccess(
+        if (!$this->canReadParentFolder($file)) {
+            return false;
+        }
+
+        $fileGranted = $this->checkAccess(
             (bool)$file->getNoWriteAccess(),
             (bool)$file->getOwnerHasWriteAccess(),
             (int)$file->getFeUser(),
             (string)$file->getFeGroupWrite()
         );
+        if (!$fileGranted) {
+            return false;
+        }
+
+        // write access on the parent folder is required, except for the owner of the file
+        $parentFolder = $this->findParentFolder($file);
+        return $parentFolder === null
+            || $this->canWriteFolder($parentFolder)
+            || ($file->getOwnerHasWriteAccess() && $this->isOwner((int)$file->getFeUser()));
     }
 
     /**
@@ -121,6 +139,55 @@ class AccessService
     }
 
     /**
+     * return true if the filemanager folder containing $file can be read
+     * (a file outside filemanager folders only relies on its own rights)
+     *
+     * @param File $file
+     * @return bool
+     */
+    private function canReadParentFolder(File $file): bool
+    {
+        if ((int)$file->getFolder() === 0) {
+            return true;
+        }
+
+        // null when the folder does not exist or is hidden for the current user (fe_group_read)
+        $parentFolder = $this->findParentFolder($file);
+        return $parentFolder !== null && $this->canReadFolder($parentFolder);
+    }
+
+    /**
+     * return the filemanager folder containing $file
+     *
+     * @param File $file
+     * @return ?Folder
+     */
+    private function findParentFolder(File $file): ?Folder
+    {
+        if ((int)$file->getFolder() === 0) {
+            return null;
+        }
+
+        $folder = GeneralUtility::makeInstance(FolderRepository::class)->findByUid((int)$file->getFolder());
+        return $folder instanceof Folder ? $folder : null;
+    }
+
+    /**
+     * return true if $ownerId is the current frontend user
+     *
+     * @param int $ownerId
+     * @return bool
+     */
+    private function isOwner(int $ownerId): bool
+    {
+        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
+        return (bool)$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn')
+            && $ownerId > 0
+            && $userId > 0
+            && $ownerId === $userId;
+    }
+
+    /**
      * common access check
      *
      * @param bool $ownerOnly record restricted to its owner (no_read_access / no_write_access)
@@ -133,9 +200,8 @@ class AccessService
     {
         $isLoggedIn = (bool)$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
         $userGroups = (array)$this->context->getPropertyFromAspect('frontend.user', 'groupIds');
-        $userId = (int)$this->context->getPropertyFromAspect('frontend.user', 'id');
 
-        $isOwner = $isLoggedIn && $ownerId > 0 && $userId > 0 && $ownerId === $userId;
+        $isOwner = $this->isOwner($ownerId);
 
         if ($ownerOnly) {
             // access only for owner : everybody else is denied, whatever the group configuration

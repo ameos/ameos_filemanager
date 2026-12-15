@@ -9,6 +9,7 @@ use Ameos\AmeosFilemanager\Service\MassActionService;
 use Ameos\AmeosFilemanager\Utility\FileUtility;
 use Ameos\AmeosFilemanager\Utility\FolderUtility;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
@@ -48,7 +49,26 @@ class MassactionController extends ActionController
         }
 
         if ($this->request->hasArgument(self::ARG_ACTION)) {
-            switch ($this->request->getArgument(self::ARG_ACTION)) {
+            $action = (string)$this->request->getArgument(self::ARG_ACTION);
+            if (
+                in_array($action, ['remove', 'copy', 'move'], true)
+                && !$this->massActionService->isAllowed(
+                    $action,
+                    empty($selectedFolders) ? [] : $selectedFolders,
+                    empty($selectedFiles) ? [] : $selectedFiles,
+                    $targetFolder,
+                    $this->settings
+                )
+            ) {
+                $this->addFlashMessage(
+                    LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
+                    '',
+                    ContextualFeedbackSeverity::ERROR
+                );
+                return $this->redirect('index', 'Explorer\\Explorer');
+            }
+
+            switch ($action) {
                 case 'remove':
                     $this->massActionService->remove(
                         empty($selectedFolders) ? [] : $selectedFolders,

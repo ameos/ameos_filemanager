@@ -49,15 +49,22 @@ class FolderController extends ActionController
     {
         $this->assetService->addCommonAssets($this->settings);
 
-        $isNewFolder = $this->request->getArgument(self::ARG_FOLDER) === 'new';
+        $folderArgument = $this->request->hasArgument(self::ARG_FOLDER) ? $this->request->getArgument(self::ARG_FOLDER) : 0;
+        $isNewFolder = $folderArgument === 'new';
 
-        $fid = $this->request->getArgument(self::ARG_FOLDER) ? (int)$this->request->getArgument(self::ARG_FOLDER) : 0;
+        $fid = $folderArgument ? (int)$folderArgument : 0;
         $pid = $this->request->hasArgument(self::ARG_PARENT) ? (int)$this->request->getArgument(self::ARG_PARENT) : 0;
 
         $parent = $isNewFolder ? $this->folderService->load($pid) : null;
         $folder = $isNewFolder ? (new Folder()) : $this->folderService->load($fid);
 
-        if ($isNewFolder && !$this->accessService->canAddFolder($parent)) {
+        if (
+            $isNewFolder
+            && (
+                !$this->folderService->isInRootFolder($parent, $this->settings)
+                || !$this->accessService->canAddFolder($parent)
+            )
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -65,7 +72,13 @@ class FolderController extends ActionController
             );
             return $this->redirect('errors', ExplorerController::CONTROLLER_KEY);
         }
-        if (!$isNewFolder && !$this->accessService->canWriteFolder($folder)) {
+        if (
+            !$isNewFolder
+            && (
+                !$this->folderService->isInRootFolder($folder, $this->settings)
+                || !$this->accessService->canWriteFolder($folder)
+            )
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -124,9 +137,14 @@ class FolderController extends ActionController
      */
     protected function downloadAction(): ResponseInterface
     {
-        $folder = $this->folderService->load((int)$this->request->getArgument(self::ARG_FOLDER));
+        $folder = $this->folderService->load(
+            $this->request->hasArgument(self::ARG_FOLDER) ? (int)$this->request->getArgument(self::ARG_FOLDER) : 0
+        );
 
-        if (!$this->accessService->canReadFolder($folder)) {
+        if (
+            !$this->folderService->isInRootFolder($folder, $this->settings)
+            || !$this->accessService->canReadFolder($folder)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -158,9 +176,12 @@ class FolderController extends ActionController
         }
 
         $folder = $this->folderService->load((int)$this->request->getArgument(self::ARG_FOLDER));
-        $parentFolder = $folder->getParent();
 
-        if (!$this->accessService->canWriteFolder($folder)) {
+        if (
+            !$this->folderService->isInRootFolder($folder, $this->settings)
+            || $folder->getUid() === (int)$this->settings[Configuration::SETTINGS_STARTFOLDER]
+            || !$this->accessService->canWriteFolder($folder)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -169,6 +190,7 @@ class FolderController extends ActionController
             return $this->redirect('errors', ExplorerController::CONTROLLER_KEY);
         }
 
+        $parentFolder = $folder->getParent();
         $this->folderService->remove($folder);
 
         $this->addFlashMessage(LocalizationUtility::translate('folderRemoved', Configuration::EXTENSION_KEY));
@@ -203,7 +225,10 @@ class FolderController extends ActionController
 
         $folder = $this->folderService->load((int)$this->request->getArgument(self::ARG_FOLDER));
 
-        if (!$this->accessService->canReadFolder($folder)) {
+        if (
+            !$this->folderService->isInRootFolder($folder, $this->settings)
+            || !$this->accessService->canReadFolder($folder)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',

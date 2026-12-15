@@ -57,9 +57,14 @@ class FileController extends ActionController
     {
         $this->assetService->addCommonAssets($this->settings);
 
-        $file = $this->fileService->load((int)$this->request->getArgument(self::ARG_FILE));
+        $file = $this->fileService->load(
+            $this->request->hasArgument(self::ARG_FILE) ? (int)$this->request->getArgument(self::ARG_FILE) : 0
+        );
 
-        if (!$this->accessService->canWriteFile($file)) {
+        if (
+            !$this->folderService->isFileInRootFolder($file, $this->settings)
+            || !$this->accessService->canWriteFile($file)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -90,7 +95,7 @@ class FileController extends ActionController
                 && !in_array(strtolower(pathinfo($fileArg['name'], PATHINFO_EXTENSION)), $allowedExtensions)
             ) {
                 $this->addFlashMessage(
-                    LocalizationUtility::translate('titleRequired', Configuration::EXTENSION_KEY),
+                    LocalizationUtility::translate('notAllowedFileType', Configuration::EXTENSION_KEY),
                     '',
                     ContextualFeedbackSeverity::ERROR
                 );
@@ -147,7 +152,10 @@ class FileController extends ActionController
 
         $file = $this->fileService->load((int)$this->request->getArgument(self::ARG_FILE));
 
-        if (!$this->accessService->canReadFile($file)) {
+        if (
+            !$this->folderService->isFileInRootFolder($file, $this->settings)
+            || !$this->accessService->canReadFile($file)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -170,11 +178,13 @@ class FileController extends ActionController
      */
     protected function uploadAction(): ResponseInterface
     {
-        $fid = $this->request->getArgument(self::ARG_FOLDER) ? (int)$this->request->getArgument(self::ARG_FOLDER) : 0;
+        $fid = $this->request->hasArgument(self::ARG_FOLDER) ? (int)$this->request->getArgument(self::ARG_FOLDER) : 0;
         $folder = $this->folderService->load($fid);
-        $uploadUri = $this->uriBuilder->reset()->uriFor('upload', [self::ARG_FOLDER => $folder->getUid()]);
 
-        if (!$this->accessService->canAddFile($folder)) {
+        if (
+            !$this->folderService->isInRootFolder($folder, $this->settings)
+            || !$this->accessService->canAddFile($folder)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -183,6 +193,7 @@ class FileController extends ActionController
             return $this->redirect('errors', ExplorerController::CONTROLLER_KEY);
         }
 
+        $uploadUri = $this->uriBuilder->reset()->uriFor('upload', [self::ARG_FOLDER => $folder->getUid()]);
         $this->assetService->addCommonAssets($this->settings);
         $this->assetService->addDropzone($uploadUri);
 
@@ -197,7 +208,7 @@ class FileController extends ActionController
                 $data['editUri'] = $this->uriBuilder->reset()->uriFor('edit', [self::ARG_FILE => $data['file']]);
                 $data['infoUri'] = $this->uriBuilder->reset()->uriFor('info', [self::ARG_FILE => $data['file']]);
             }
-            throw new PropagateResponseException(new JsonResponse($data));
+            throw new PropagateResponseException(new JsonResponse($data, $data['success'] ? 200 : 400));
         }
 
         $this->view->assign('folder', $folder);
@@ -226,7 +237,10 @@ class FileController extends ActionController
 
         $file = $this->fileService->load((int)$this->request->getArgument(self::ARG_FILE));
 
-        if (!$this->accessService->canReadFile($file)) {
+        if (
+            !$this->folderService->isFileInRootFolder($file, $this->settings)
+            || !$this->accessService->canReadFile($file)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -258,9 +272,11 @@ class FileController extends ActionController
         }
 
         $file = $this->fileService->load((int)$this->request->getArgument(self::ARG_FILE));
-        $folder = $this->folderService->load($file->getFolder());
 
-        if (!$this->accessService->canWriteFile($file)) {
+        if (
+            !$this->folderService->isFileInRootFolder($file, $this->settings)
+            || !$this->accessService->canWriteFile($file)
+        ) {
             $this->addFlashMessage(
                 LocalizationUtility::translate('accessDenied', Configuration::EXTENSION_KEY),
                 '',
@@ -269,6 +285,7 @@ class FileController extends ActionController
             return $this->redirect('errors', ExplorerController::CONTROLLER_KEY);
         }
 
+        $folder = $this->folderService->load($file->getFolder());
         $this->fileService->remove($file);
 
         $this->addFlashMessage(LocalizationUtility::translate('fileRemoved', Configuration::EXTENSION_KEY));

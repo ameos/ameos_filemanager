@@ -127,6 +127,7 @@ class FileService
         $storage = $file->getOriginalResource()->getStorage();
         $folder = $storage->getFolder($targetFolder->getIdentifier());
         $storage->moveFile($file->getOriginalResource(), $folder);
+        $this->metaDataRepository->update($file->getUid(), ['folder_uid' => $targetFolder->getUid()]);
     }
 
     /**
@@ -144,11 +145,14 @@ class FileService
         /** @var ResourceFile */
         $newFile = $storage->copyFile($resourceFile, $folder);
 
-        $properties = $this->metaDataRepository->findByFile($resourceFile);
+        $properties = array_intersect_key(
+            $this->metaDataRepository->findByFile($resourceFile),
+            array_flip(['title', 'description', 'alternative', 'keywords'])
+        );
         $properties['folder_uid'] = $targetFolder->getUid();
         $this->metaDataRepository->update($newFile->getUid(), $properties);
 
-        return $this->load($file->getUid());
+        return $this->load($newFile->getUid());
     }
 
     /**
@@ -183,9 +187,11 @@ class FileService
     public function populatePropertiesFromRequest(RequestInterface $request, array $settings): array
     {
         $properties = [];
-        $properties['title'] = $request->getArgument('title');
-        $properties['description'] = $request->getArgument('description');
-        $properties['keywords'] = $request->getArgument('keywords');
+        foreach (['title', 'description', 'keywords'] as $field) {
+            if ($request->hasArgument($field)) {
+                $properties[$field] = $request->getArgument($field);
+            }
+        }
         if ($request->hasArgument('fe_group_read')) {
             $groups = $request->getArgument('fe_group_read');
             $properties['fe_group_read'] = is_array($groups) ? implode(',', $groups) : $groups;

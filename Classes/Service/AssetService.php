@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Ameos\AmeosFilemanager\Service;
 
+use Ameos\AmeosFilemanager\Enum\Configuration;
 use TYPO3\CMS\Core\Page\AssetCollector;
+use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 class AssetService
 {
@@ -50,6 +52,9 @@ class AssetService
      */
     public function addDropzone(string $uploadUri): void
     {
+        $editLabel = htmlspecialchars((string)LocalizationUtility::translate('edit', Configuration::EXTENSION_KEY));
+        $detailLabel = htmlspecialchars((string)LocalizationUtility::translate('detail', Configuration::EXTENSION_KEY));
+
         $this->assetCollector->addStyleSheet(
             'filemanager_dropzone_css',
             'EXT:ameos_filemanager/Resources/Public/Css/dropzone/dropzone.css'
@@ -67,15 +72,17 @@ class AssetService
                     url: "' . $uploadUri . '",
                     init: function() {
                         this.on("success", function (file, response) {
-                            var response = eval("(" + response + ")");
+                            if (typeof response === "string") {
+                                response = JSON.parse(response);
+                            }
 
                             var additionalLinkNode = document.createElement("div");
                             additionalLinkNode.innerHTML = "<a target=\"_blank\" href=\"" + response.editUri + "\"> \
-                                    {upload_label_edit} \
+                                    ' . $editLabel . ' \
                                 </a> \
                                 <br> \
                                 <a target=\"_blank\" href=\"" + response.infoUri + "\"> \
-                                    {upload_label_detail} \
+                                    ' . $detailLabel . ' \
                                 </a>";
 
                             file.previewElement.append(additionalLinkNode);

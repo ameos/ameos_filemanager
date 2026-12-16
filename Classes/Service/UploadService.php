@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Ameos\AmeosFilemanager\Service;
 
 use Ameos\AmeosFilemanager\Domain\Model\Folder;
+use Ameos\AmeosFilemanager\Enum\Configuration;
 use TYPO3\CMS\Core\Http\UploadedFile;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Index\MetaDataRepository;
 use TYPO3\CMS\Core\Resource\StorageRepository;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 class UploadService
 {
@@ -39,7 +42,23 @@ class UploadService
     {
         $storage = $this->storageRepository->getStorageObject($folder->getStorage());
         $resourceFolder = $storage->getFolder($folder->getIdentifier());
+        $allowedExtensions = GeneralUtility::trimExplode(
+            ',',
+            strtolower((string)($settings['allowedFileExtension'] ?? '')),
+            true
+        );
+        $deniedExtensions = ['html', 'htm', 'xhtml', 'shtml', 'js', 'mjs'];
+        $error = '';
         foreach ($uploadedFiles as $uploadedFile) {
+            $extension = strtolower(pathinfo((string)$uploadedFile->getClientFilename(), PATHINFO_EXTENSION));
+            if (
+                in_array($extension, $deniedExtensions, true)
+                || (!empty($allowedExtensions) && !in_array($extension, $allowedExtensions, true))
+            ) {
+                $error = (string)LocalizationUtility::translate('notAllowedFileType', Configuration::EXTENSION_KEY);
+                continue;
+            }
+
             /** @var File */
             $resourceFile = $storage->addFile(
                 $uploadedFile->getTemporaryFileName(),
@@ -77,6 +96,7 @@ class UploadService
         } else {
             return [
                 'success' => false,
+                'error' => $error,
             ];
         }
     }

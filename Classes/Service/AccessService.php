@@ -98,6 +98,10 @@ class AccessService
      */
     public function canWriteFolder(Folder $folder): bool
     {
+        if (!$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn')) {
+            return false;
+        }
+
         return $this->checkAccess(
             (bool)$folder->getNoWriteAccess(),
             (bool)$folder->getOwnerHasWriteAccess(),
@@ -114,6 +118,10 @@ class AccessService
      */
     public function canAddFolder(Folder $folder): bool
     {
+        if (!$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn')) {
+            return false;
+        }
+
         return $this->checkAccess(
             (bool)$folder->getNoWriteAccess(),
             (bool)$folder->getOwnerHasWriteAccess(),
@@ -130,6 +138,10 @@ class AccessService
      */
     public function canAddFile(Folder $folder): bool
     {
+        if (!$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn')) {
+            return false;
+        }
+
         return $this->checkAccess(
             (bool)$folder->getNoWriteAccess(),
             (bool)$folder->getOwnerHasWriteAccess(),
@@ -198,7 +210,6 @@ class AccessService
      */
     private function checkAccess(bool $ownerOnly, bool $ownerHasAccess, int $ownerId, string $groupList): bool
     {
-        $isLoggedIn = (bool)$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn');
         $userGroups = (array)$this->context->getPropertyFromAspect('frontend.user', 'groupIds');
 
         $isOwner = $this->isOwner($ownerId);
@@ -217,8 +228,6 @@ class AccessService
         $groups = $groupList !== '' ? array_map('intval', explode(',', $groupList)) : [];
 
         return empty($groups)
-            || ($isLoggedIn && in_array(-1, $groups, true))
-            || (!$isLoggedIn && in_array(-2, $groups, true))
             || !empty(array_intersect($groups, $userGroups));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ameos\AmeosFilemanager\Service;
 
+use Ameos\AmeosFilemanager\Domain\Model\File;
 use Ameos\AmeosFilemanager\Domain\Model\Folder;
 use Ameos\AmeosFilemanager\Domain\Repository\FileRepository;
 use Ameos\AmeosFilemanager\Domain\Repository\FolderRepository;
@@ -53,6 +54,31 @@ class FolderService
     public function getRootFolder(array $settings): ?Folder
     {
         return $this->folderRepository->findByUid($settings[Configuration::SETTINGS_STARTFOLDER]);
+    }
+
+    /**
+     * return true if $folder is the root folder or one of its subfolders
+     *
+     * @param ?Folder $folder
+     * @param array $settings
+     * @return bool
+     */
+    public function isInRootFolder(?Folder $folder, array $settings): bool
+    {
+        $rootFolder = $this->getRootFolder($settings);
+        return $folder !== null && $rootFolder !== null && $folder->isChildOf($rootFolder->getUid());
+    }
+
+    /**
+     * return true if $file is in the root folder or one of its subfolders
+     *
+     * @param ?File $file
+     * @param array $settings
+     * @return bool
+     */
+    public function isFileInRootFolder(?File $file, array $settings): bool
+    {
+        return $file !== null && $this->isInRootFolder($this->load((int)$file->getFolder()), $settings);
     }
 
     /**
@@ -479,8 +505,12 @@ class FolderService
     private function populateFolderFromRequest(Folder $folder, RequestInterface $request, array $settings): void
     {
         $folder->setStorage((int)$settings['storage']);
-        $folder->setDescription($request->getArgument('description'));
-        $folder->setKeywords($request->getArgument('keywords'));
+        if ($request->hasArgument('description')) {
+            $folder->setDescription($request->getArgument('description'));
+        }
+        if ($request->hasArgument('keywords')) {
+            $folder->setKeywords($request->getArgument('keywords'));
+        }
         if ($request->hasArgument('no_read_access')) {
             $folder->setNoReadAccess((bool)$request->getArgument('no_read_access'));
         }
